@@ -25,6 +25,8 @@ function M.enable(bufnr)
   if name == '' then
     return fail('the buffer has no file name; save it first')
   end
+  -- Makes :RRun run the python blocks. Survives :e, like the mode itself.
+  vim.b[bufnr].readme_run_python = true
 
   local config = vim.tbl_extend('force', DEFAULTS, vim.lsp.config.ty or {}) --[[@as vim.lsp.Config]]
   local cmd = config.cmd
@@ -69,7 +71,8 @@ function M.enable(bufnr)
   return vim.lsp.start(config, { bufnr = bufnr })
 end
 
---- Run the current buffer's file, as saved on disk, with `:!readme-run`.
+--- Run the current buffer's file, as saved on disk, with `:!readme-run`, or with
+--- `:!readme-run --python` if :RRPython was used in this buffer.
 function M.run()
   local name = vim.api.nvim_buf_get_name(0)
   if name == '' then
@@ -77,7 +80,8 @@ function M.run()
     return
   end
   -- The second argument also escapes what :! itself expands, such as '%' and '!'.
-  vim.cmd('!readme-run ' .. vim.fn.shellescape(name, true))
+  local flags = vim.b.readme_run_python and '--python ' or ''
+  vim.cmd('!readme-run ' .. flags .. vim.fn.shellescape(name, true))
 end
 
 return M

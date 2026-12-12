@@ -33,7 +33,7 @@ Open a markdown file and run:
 ```
 
 It applies to that buffer until you close it, and is never enabled
-automatically. It only starts the language server; it doesn't run any code.
+automatically. It doesn't run any code, but makes `:RRun` run the Python fences.
 
 Your own `vim.lsp.config('ty', ...)` is respected, including `cmd`, `settings`
 and `root_markers`. The client is called `readme-run-ty`, and runs separately
@@ -48,7 +48,11 @@ from the `ty` that serves your `.py` files.
 This is short for `:!readme-run <current file>`, so you need
 [readme-run](https://github.com/RagePly/readme-run) on your `PATH`. It runs the
 `sh` and `bash` fences of the file as saved on disk, for real and without asking
-first. It takes no arguments yet, so it can't run the Python fences.
+first. It takes no arguments yet.
+
+If you have used `:RRPython` in the buffer, it runs `readme-run --python` instead,
+so the Python fences and not the shell ones. For now that needs a `readme-run`
+installed from its `experimental-python` branch.
 
 ## How it works
 

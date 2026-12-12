@@ -210,8 +210,22 @@ test('RRun passes the saved file to readme-run', function()
   vim.cmd.edit(vim.fn.fnameescape(file))
   vim.cmd.write()
   vim.cmd.RRun()
-  vim.env.PATH = path
   eq({ file }, vim.fn.readfile(dir .. '/args'))
+
+  -- After :RRPython, and still after a reload, it runs the python blocks.
+  vim.cmd.RRPython()
+  vim.cmd.RRun()
+  eq({ '--python', file }, vim.fn.readfile(dir .. '/args'))
+  vim.cmd.edit({ bang = true })
+  vim.cmd.RRun()
+  eq({ '--python', file }, vim.fn.readfile(dir .. '/args'))
+
+  -- Other buffers are unaffected.
+  vim.cmd.edit(dir .. '/other.md')
+  vim.cmd.write()
+  vim.cmd.RRun()
+  eq({ dir .. '/other.md' }, vim.fn.readfile(dir .. '/args'))
+  vim.env.PATH = path
 end)
 
 test('RRun needs a file name', function()
