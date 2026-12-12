@@ -16,7 +16,7 @@ local DEFAULTS = {
 function M.enable(bufnr)
   bufnr = (bufnr and bufnr ~= 0) and bufnr or vim.api.nvim_get_current_buf()
   local function fail(message)
-    vim.notify('ReadmeRunPython: ' .. message, vim.log.levels.ERROR)
+    vim.notify('RRPython: ' .. message, vim.log.levels.ERROR)
   end
   if vim.bo[bufnr].filetype ~= 'markdown' then
     return fail('not a markdown buffer')
@@ -67,6 +67,17 @@ function M.enable(bufnr)
 
   -- Reuses the running client if there is one, so this is safe to repeat.
   return vim.lsp.start(config, { bufnr = bufnr })
+end
+
+--- Run the current buffer's file, as saved on disk, with `:!readme-run`.
+function M.run()
+  local name = vim.api.nvim_buf_get_name(0)
+  if name == '' then
+    vim.notify('RRun: the buffer has no file name; save it first', vim.log.levels.ERROR)
+    return
+  end
+  -- The second argument also escapes what :! itself expands, such as '%' and '!'.
+  vim.cmd('!readme-run ' .. vim.fn.shellescape(name, true))
 end
 
 return M

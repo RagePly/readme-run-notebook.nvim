@@ -28,7 +28,7 @@ local function open(text)
   eq(0, #vim.lsp.get_clients({ bufnr = 0 })) -- never automatic
   local ready = false
   vim.api.nvim_create_autocmd('DiagnosticChanged', { once = true, callback = function() ready = true end })
-  vim.cmd.ReadmeRunPython()
+  vim.cmd.RRPython()
   assert(vim.wait(10000, function() return ready end), 'ty sent no diagnostics')
   return vim.lsp.get_clients({ bufnr = 0 })[1], dir
 end
@@ -176,7 +176,7 @@ test('running the command twice and reloading keep one client', function()
   vim.lsp.config('ty', { cmd = { 'ty', 'server' }, filetypes = { 'python' }, root_markers = { 'ty.toml' } })
   vim.lsp.enable('ty')
   local client, dir = open('```python\nzzz\n```')
-  vim.cmd.ReadmeRunPython()
+  vim.cmd.RRPython()
   vim.cmd.edit({ bang = true })
   vim.wait(500)
   local clients = vim.lsp.get_clients({ bufnr = 0 })
@@ -193,9 +193,35 @@ test('other filetypes are refused', function()
   local message
   local notify = vim.notify
   vim.notify = function(m) message = m end
-  vim.cmd.ReadmeRunPython()
+  vim.cmd.RRPython()
   vim.notify = notify
-  eq('ReadmeRunPython: not a markdown buffer', message)
+  eq('RRPython: not a markdown buffer', message)
+end)
+
+test('RRun passes the saved file to readme-run', function()
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir .. '/bin', 'p')
+  -- A stand-in that records its arguments.
+  vim.fn.writefile({ '#!/bin/sh', 'printf "%s\\n" "$@" > ' .. dir .. '/args' }, dir .. '/bin/readme-run')
+  vim.fn.setfperm(dir .. '/bin/readme-run', 'rwxr-xr-x')
+  local path = vim.env.PATH
+  vim.env.PATH = dir .. '/bin:' .. path
+  local file = dir .. "/it's 100% #1!.md"
+  vim.cmd.edit(vim.fn.fnameescape(file))
+  vim.cmd.write()
+  vim.cmd.RRun()
+  vim.env.PATH = path
+  eq({ file }, vim.fn.readfile(dir .. '/args'))
+end)
+
+test('RRun needs a file name', function()
+  vim.cmd.enew()
+  local message
+  local notify = vim.notify
+  vim.notify = function(m) message = m end
+  vim.cmd.RRun()
+  vim.notify = notify
+  eq('RRun: the buffer has no file name; save it first', message)
 end)
 
 print(failures == 0 and 'all passed' or failures .. ' failed')

@@ -29,7 +29,7 @@ vim.cmd("Plug 'RagePly/readme-run-notebook.nvim'")
 Open a markdown file and run:
 
 ```vim
-:ReadmeRunPython
+:RRPython
 ```
 
 It applies to that buffer until you close it, and is never enabled
@@ -38,6 +38,17 @@ automatically. It only starts the language server; it doesn't run any code.
 Your own `vim.lsp.config('ty', ...)` is respected, including `cmd`, `settings`
 and `root_markers`. The client is called `readme-run-ty`, and runs separately
 from the `ty` that serves your `.py` files.
+
+### Run the file
+
+```vim
+:RRun
+```
+
+This is short for `:!readme-run <current file>`, so you need
+[readme-run](https://github.com/RagePly/readme-run) on your `PATH`. It runs the
+`sh` and `bash` fences of the file as saved on disk, for real and without asking
+first. It takes no arguments yet, so it can't run the Python fences.
 
 ## How it works
 
