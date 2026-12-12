@@ -1,0 +1,50 @@
+# readme-run-notebook.nvim
+
+Python language server support inside the Python code fences of a markdown file.
+The companion to `readme-run --python`, which runs those fences as one script.
+
+Hover, completion, diagnostics, go to definition, rename and quick fixes work in
+`python`, `python3` and `py` fences. As when the file is run, all fences share
+one scope: a name defined in one block is known in the blocks after it.
+
+## Install
+
+You need Neovim 0.12 or later and [ty](https://github.com/astral-sh/ty) on your `PATH`.
+With vim-plug, point at your checkout:
+
+```lua
+vim.cmd("Plug '~/tools/readme-run-hq/readme-run-notebook.nvim'")
+```
+
+## Use
+
+Open a markdown file and run:
+
+```vim
+:ReadmeRunPython
+```
+
+It applies to that buffer until you close it, and is never enabled
+automatically. It only starts the language server; it doesn't run any code.
+
+Your own `vim.lsp.config('ty', ...)` is respected, including `cmd`, `settings`
+and `root_markers`. The client is called `readme-run-ty`, and runs separately
+from the `ty` that serves your `.py` files.
+
+## How it works
+
+`ty` is attached to the markdown buffer itself, but is sent a copy in which every
+line that isn't Python is blank. Code keeps its line and column numbers, so
+Neovim's LSP features work without translating positions.
+
+Two things are adjusted on the way back: requests made in prose get no answer,
+and an automatic import that `ty` would put on line 1 goes into the first Python
+block instead.
+
+An unclosed bracket or string in one block also affects the blocks below it.
+
+## Test
+
+```sh
+nvim --clean -l tests/run.lua
+```
