@@ -48,3 +48,7 @@ An unclosed bracket or string in one block also affects the blocks below it.
 ```sh
 nvim --clean -l tests/run.lua
 ```
+
+## License
+
+[0BSD](LICENSE): do anything you like with this code, no attribution needed.
