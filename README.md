@@ -1,7 +1,9 @@
 # readme-run-notebook.nvim
 
 Python language server support inside the Python code fences of a markdown file.
-The companion to `readme-run --python`, which runs those fences as one script.
+The companion to [readme-run](https://github.com/RagePly/readme-run), whose
+experimental `--python` option (branch `experimental-python`) runs those fences
+as one script.
 
 Hover, completion, diagnostics, go to definition, rename and quick fixes work in
 `python`, `python3` and `py` fences. As when the file is run, all fences share
@@ -9,11 +11,17 @@ one scope: a name defined in one block is known in the blocks after it.
 
 ## Install
 
-You need Neovim 0.12 or later and [ty](https://github.com/astral-sh/ty) on your `PATH`.
-With vim-plug, point at your checkout:
+You need Neovim 0.12 or later and [ty](https://github.com/astral-sh/ty) on your
+`PATH`. With [vim-plug](https://github.com/junegunn/vim-plug):
+
+```vim
+Plug 'RagePly/readme-run-notebook.nvim'
+```
+
+Or, in an `init.lua`:
 
 ```lua
-vim.cmd("Plug '~/tools/readme-run-hq/readme-run-notebook.nvim'")
+vim.cmd("Plug 'RagePly/readme-run-notebook.nvim'")
 ```
 
 ## Use
